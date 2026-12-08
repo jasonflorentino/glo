@@ -18,6 +18,7 @@ import wisp/wisp_mist
 
 import client_sdk/model.{model_to_json}
 import client_sdk/view
+import config
 import go_api/departures as go_departures
 import go_api/destinations as go_destinations
 import go_api/stops.{type Stop}
@@ -25,7 +26,8 @@ import go_api/timetable as go_timetable
 import services/go_trans
 
 pub fn main() -> Nil {
-  configure_logger()
+  let assert Ok(conf) = config.load()
+  configure_logger(conf)
 
   let secret_key_base = wisp.random_string(64)
 
@@ -36,7 +38,7 @@ pub fn main() -> Nil {
     handle_request(static_directory, _)
     |> wisp_mist.handler(secret_key_base)
     |> mist.new
-    |> mist.port(3000)
+    |> mist.port(conf.port)
     |> mist.start
 
   process.sleep_forever()
@@ -300,11 +302,12 @@ fn parsed_stop(maybe_stop: String, cb: fn(Stop) -> wisp.Response) {
   }
 }
 
-pub fn configure_logger() {
+pub fn configure_logger(conf: config.Config) {
+  let assert Ok(log_level) = level.from_string(conf.log_level)
   options.defaults()
   |> options.color(True)
   |> options.json(False)
-  // |> options.level(level.Debug)
+  |> options.level(log_level)
   |> options.auto_at(False)
   |> options.output(to: options.stdout())
   |> palabres.configure

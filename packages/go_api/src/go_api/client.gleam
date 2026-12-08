@@ -83,6 +83,7 @@ fn send_req(
   query: List(#(String, String)),
 ) -> Result(response.Response(BitArray), String) {
   let assert Ok(base_req) = request.to(client.config.base <> endpoint)
+  let request_id = util.rand_id(14)
 
   let req =
     base_req
@@ -103,7 +104,7 @@ fn send_req(
     |> request.set_method(http.Get)
     |> request.set_body(<<>>)
 
-  log_request(req)
+  log_request(req, request_id)
   let start = timestamp.system_time()
 
   let resp_with_err =
@@ -118,8 +119,8 @@ fn send_req(
   let content_encoding = get_content_encoding(resp)
 
   case content_encoding {
-    Ok("gzip") -> handle_gzip(resp) |> log_response(start)
-    Ok(_) -> handle_uncompressed(resp) |> log_response(start)
+    Ok("gzip") -> handle_gzip(resp) |> log_response(start, request_id)
+    Ok(_) -> handle_uncompressed(resp) |> log_response(start, request_id)
     Error(msg) -> Error(msg)
   }
 }
@@ -143,15 +144,17 @@ fn handle_uncompressed(
   Ok(res)
 }
 
-pub fn log_request(req: Request(BitArray)) {
+pub fn log_request(req: Request(BitArray), request_id: String) {
   palabres.info("Request")
   |> palabres.string("path", req |> request.to_uri |> uri.to_string)
+  |> palabres.string("request_id", request_id)
   |> palabres.log
 }
 
 pub fn log_response(
   res: Result(Response(BitArray), String),
   start: Timestamp,
+  request_id: String,
 ) -> Result(Response(BitArray), String) {
   case res {
     Ok(resp) -> {
@@ -164,6 +167,7 @@ pub fn log_response(
 
       palabres.info("Response")
       |> palabres.int("status", resp.status)
+      |> palabres.string("request_id", request_id)
       |> palabres.lazy(fn(log) {
         log
         |> palabres.int(

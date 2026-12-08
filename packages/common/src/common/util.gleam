@@ -83,6 +83,23 @@ pub fn pad_zero(digit: Int, to desired_length: Int) -> String {
   }
 }
 
+const alphabet = "346789ABCDEFGHJKLMNPQRTUVWXY"
+
+pub fn rand_id(n: Int) -> String {
+  let max_index = string.length(alphabet)
+  let rand_char = fn() {
+    string.slice(from: alphabet, at_index: int.random(max_index), length: 1)
+  }
+  rand_id_inner(n, "", rand_char)
+}
+
+fn rand_id_inner(n: Int, id: String, rand_char: fn() -> String) -> String {
+  case n {
+    0 -> id
+    _ -> rand_id_inner(n - 1, id <> rand_char(), rand_char)
+  }
+}
+
 pub fn str_from_decode_errors(errors: List(decode.DecodeError)) -> String {
   errors
   |> list.map(fn(err) {
