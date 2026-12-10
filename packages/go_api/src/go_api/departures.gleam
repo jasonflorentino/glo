@@ -264,6 +264,7 @@ pub fn departure_decoder_go() -> decode.Decoder(Departure) {
     "allDepartureStops",
     decode.optional(all_departure_stops_decoder_go()),
   )
+  // use this to overwrite scheduled time to determine actual departure time.
   use delayed_departure_time <- decode_optional_null(
     "delayedDepartureTime",
     decode.string,

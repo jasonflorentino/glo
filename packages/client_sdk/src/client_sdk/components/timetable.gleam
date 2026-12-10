@@ -79,15 +79,12 @@ fn trip_view(model: model.Model, trip: trip.Trip) -> Element(Message) {
     [
       html.div([attribute.class("flex flex-col col-span-3 sm:col-span-1")], [
         trip_heading("DEPARTS", "text-blue-200"),
-        html.div([attribute.class("flex gap-2 items-baseline")], [
-          trip_number(trip.departure_time_display),
-          trip_time_to_depart(trip),
-        ]),
+        trip_departure_time_content(trip),
         trip_platform(trip),
       ]),
       html.div([attribute.class("flex flex-col col-span-2 sm:col-span-1")], [
         trip_heading("TRAVELS", "text-green-300"),
-        trip_number(util.time_str_from_minutes(trip.duration_minutes)),
+        trip_number(util.time_str_from_minutes(trip.duration_minutes), Default),
       ]),
       html.div(
         [
@@ -97,7 +94,7 @@ fn trip_view(model: model.Model, trip: trip.Trip) -> Element(Message) {
         ],
         [
           trip_heading("ARRIVES", "text-red-200"),
-          trip_number(trip.arrival_time_display),
+          trip_number(trip.arrival_time_display, Default),
           trip_copy_btn(model, trip),
         ],
       ),
@@ -152,8 +149,37 @@ fn trip_copy_btn(model: model.Model, trip: trip.Trip) -> Element(Message) {
   )
 }
 
+fn trip_departure_time_content(trip: trip.Trip) -> Element(Message) {
+  html.div(
+    [attribute.class("flex gap-2 items-baseline")],
+    case trip.x_delayed_departure_time, trip.x_delayed_departure_seconds {
+      // Require both to be present before calculating and showing a delayed deparature count down.
+      // We've observed that time can be empty, but a -1 is provided as a seconds value. ie. NOT empty!
+      Some(delayed_departure_time), Some(_) -> [
+        trip_number(trip.departure_time_display, Superseded),
+        trip_number(delayed_departure_time, Delay),
+        trip_time_to_depart(trip),
+      ]
+      _, _ -> [
+        trip_number(trip.departure_time_display, Default),
+        trip_time_to_depart(trip),
+      ]
+    },
+  )
+}
+
 fn trip_time_to_depart(trip: trip.Trip) -> Element(Message) {
-  let is_past = util.is_before(trip.order_time, timestamp.system_time())
+  let time = case
+    trip.x_delayed_departure_time,
+    trip.x_delayed_departure_seconds
+  {
+    // Require both to be present before calculating and showing a delayed deparature count down.
+    // Worst case, someone aiming for this train makes it there before it has actually departed.
+    Some(_), Some(seconds) ->
+      timestamp.add(trip.order_time, duration.seconds(seconds))
+    _, _ -> trip.order_time
+  }
+  let is_past = util.is_before(time, timestamp.system_time())
   let animate = case is_past {
     True -> "animate-none"
     False -> "animate-pulse"
@@ -184,10 +210,26 @@ fn trip_heading(text: String, color: String) -> Element(Message) {
   )
 }
 
-fn trip_number(text: String) -> Element(Message) {
-  html.span([attribute.class("text-xl font-medium sm:text-2xl md:text-3xl")], [
-    html.text(text),
-  ])
+type TripNumberVariant {
+  Default
+  Superseded
+  Delay
+}
+
+fn trip_number(text: String, variant: TripNumberVariant) -> Element(Message) {
+  let variant_class = case variant {
+    Default -> "text-xl sm:text-2xl md:text-3xl"
+    Superseded -> "text-l sm:text-xl md:text-2xl line-through text-gray-700"
+    Delay -> "text-xl sm:text-2xl md:text-3xl text-red-500"
+  }
+  html.span(
+    [
+      attribute.class("font-medium " <> variant_class),
+    ],
+    [
+      html.text(text),
+    ],
+  )
 }
 
 fn trip_platform(trip: trip.Trip) -> Element(Message) {

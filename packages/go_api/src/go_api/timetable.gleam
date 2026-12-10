@@ -2,7 +2,7 @@ import gleam/dict.{type Dict}
 import gleam/dynamic/decode
 import gleam/json
 import gleam/list
-import gleam/option.{Some}
+import gleam/option.{None, Some}
 import gleam/time/timestamp
 
 import common/util
@@ -126,8 +126,17 @@ pub fn enrich_with_departures(
         dict.get(departures_map, line.trip_number),
         or: trip,
       )
+      // Extremely annoying that sometimes they don't provide this at all or they do provide it but
+      // as non-null value (but still empty!) value. TODO: Handle this at the departures parsing level.
+      let x_delayed_departure_time = case dep.delayed_departure_time {
+        Some(str) if str == "" -> None
+        Some(str) -> Some(str)
+        None -> None
+      }
       Trip(
         ..trip,
+        x_delayed_departure_seconds: dep.delay_seconds,
+        x_delayed_departure_time:,
         x_is_express: Some(line.is_express),
         x_platform: Some(dep.platform),
       )

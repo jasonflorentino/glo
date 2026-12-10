@@ -27,6 +27,8 @@ pub type Trip {
     // 2 BOTH 
     transit_type: Int,
     // glo only
+    x_delayed_departure_seconds: Option(Int),
+    x_delayed_departure_time: Option(String),
     x_is_express: Option(Bool),
     x_platform: Option(String),
   )
@@ -57,6 +59,8 @@ pub fn decoder_go() -> decode.Decoder(Trip) {
     transfers:,
     transit_type:,
     // glo only
+    x_delayed_departure_seconds: None,
+    x_delayed_departure_time: None,
     x_is_express: None,
     x_platform: None,
   ))
@@ -79,6 +83,14 @@ pub fn decoder_json() -> decode.Decoder(Trip) {
   use service_name <- decode.field("service_name", decode.string)
   use transfers <- decode.field("transfers", decode.int)
   use transit_type <- decode.field("transit_type", decode.int)
+  use x_delayed_departure_seconds <- decode.field(
+    "x_delayed_departure_seconds",
+    decode.optional(decode.int),
+  )
+  use x_delayed_departure_time <- decode.field(
+    "x_delayed_departure_time",
+    decode.optional(decode.string),
+  )
   use x_is_express <- decode.field("x_is_express", decode.optional(decode.bool))
   use x_platform <- decode.field("x_platform", decode.optional(decode.string))
   decode.success(Trip(
@@ -91,6 +103,8 @@ pub fn decoder_json() -> decode.Decoder(Trip) {
     service_name:,
     transfers:,
     transit_type:,
+    x_delayed_departure_seconds:,
+    x_delayed_departure_time:,
     x_is_express:,
     x_platform:,
   ))
@@ -107,6 +121,8 @@ pub fn to_json(trip: Trip) -> json.Json {
     service_name:,
     transfers:,
     transit_type:,
+    x_delayed_departure_seconds:,
+    x_delayed_departure_time:,
     x_is_express:,
     x_platform:,
   ) = trip
@@ -120,6 +136,14 @@ pub fn to_json(trip: Trip) -> json.Json {
     #("service_name", json.string(service_name)),
     #("transfers", json.int(transfers)),
     #("transit_type", json.int(transit_type)),
+    #(
+      "x_delayed_departure_seconds",
+      json.nullable(x_delayed_departure_seconds, json.int),
+    ),
+    #(
+      "x_delayed_departure_time",
+      json.nullable(x_delayed_departure_time, json.string),
+    ),
     #("x_is_express", json.nullable(x_is_express, json.bool)),
     #("x_platform", json.nullable(x_platform, json.string)),
   ])
