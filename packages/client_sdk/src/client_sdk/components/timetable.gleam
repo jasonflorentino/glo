@@ -187,7 +187,7 @@ fn trip_time_to_depart(trip: trip.Trip) -> Element(Message) {
   let content = case is_past {
     True -> "(departed)"
     False -> {
-      let diff = timestamp.difference(timestamp.system_time(), trip.order_time)
+      let diff = timestamp.difference(timestamp.system_time(), time)
       "("
       <> util.time_str_from_seconds(float.round(duration.to_seconds(diff)))
       <> ")"
