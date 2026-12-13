@@ -36,7 +36,7 @@ jobs:
       - run: gleam deps download
       - run: gleam test
 
-      -name: Debug environment
+      - name: Debug environment
         run: |
           pwd
           which gleam
