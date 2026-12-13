@@ -10,11 +10,15 @@ on:
 env:
   GLEAM_VERSION: '1.19.2'
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
 
     strategy:
+      fail-fast: false
       matrix:
         project:
           - packages/common
@@ -28,7 +32,7 @@ jobs:
         working-directory: ${{ matrix.project }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: erlef/setup-beam@v1
         with:
@@ -36,15 +40,7 @@ jobs:
           gleam-version: ${{ env.GLEAM_VERSION }}
           rebar3-version: "3"
 
-      - name: Verify Gleam version
-        run: |
-          gleam --version
-          test "$(gleam --version)" = "gleam $GLEAM_VERSION"
-
-      - run: gleam deps download
-      - run: gleam test
-
-      - name: Debug environment
+      - name: Environment debug
         run: |
           pwd
           which gleam
@@ -52,10 +48,13 @@ jobs:
           git rev-parse HEAD
           git status --short
 
-      - name: Check formatting
+      - name: Verify Gleam version
         run: |
-          gleam format --check src test || {
-            gleam format src test
-            git diff
-            exit 1
-          }
+          gleam --version
+          test "$(gleam --version)" = "gleam $GLEAM_VERSION"
+
+      - run: gleam format --check src test
+      - run: gleam deps download
+      - run: gleam test
+
+
