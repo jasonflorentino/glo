@@ -68,6 +68,48 @@ pub fn form_view(model: Model) -> Element(Message) {
         ),
       ]),
     ]),
+
+    // DATE
+    date_picker(model),
+  ])
+}
+
+fn visible_if(cond: Bool, cb: fn() -> Element(Message)) -> Element(Message) {
+  case cond {
+    True -> cb()
+    False -> element.none()
+  }
+}
+
+fn date_picker(model: Model) -> Element(Message) {
+  use <- visible_if(model.date_is_open)
+  html.div([attribute.class("flex items-center w-full")], [
+    html.label(
+      [
+        attribute.class("block min-w-12 md:text-lg drop-shadow-md"),
+      ],
+      [html.text("Date")],
+    ),
+    html.div(
+      [attribute.class("flex flex-col lg:flex-row gap-2 w-full items-center")],
+      [
+        html.div([attribute.class("flex gap-2 w-full")], [
+          // Month, Day, Year selections
+          element.none(),
+        ]),
+        html.div([attribute.class("w-full lg:w-1/2")], [
+          html.button(
+            [
+              attribute.type_("button"),
+              attribute.class(
+                "bg-yellow-600 text-yellow-100 md:text-lg lg:text-xl rounded p-2 w-full disabled:opacity-50 disabled:cursor-not-allowed",
+              ),
+            ],
+            [html.text("Change Date")],
+          ),
+        ]),
+      ],
+    ),
   ])
 }
 
