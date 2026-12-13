@@ -14,8 +14,11 @@ jobs:
     strategy:
       matrix:
         project:
+          - packages/common
           - packages/go_api
+          - packages/client_sdk
           - apps/server
+          - apps/client
 
     defaults:
       run:
@@ -27,7 +30,7 @@ jobs:
       - uses: erlef/setup-beam@v1
         with:
           otp-version: "28"
-          gleam-version: "1.19.2"
+          gleam-version: "1.14.0"
           rebar3-version: "3"
 
       - run: gleam deps download
