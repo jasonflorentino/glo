@@ -11,7 +11,7 @@ import rsvp
 import client_sdk/messages.{
   type Message, ComputerUpdatedFrom, CopyFeedbackWindowEnded,
   FetchTimetableError, RuntimeError, ServerReturnedTimetable, UserChangedFrom,
-  UserChangedTo, UserClickedCopy, UserPressedFetch,
+  UserChangedTo, UserClickedCopy, UserClickedDate, UserPressedFetch,
 }
 import client_sdk/model.{type Model, Model}
 import go_api/stops.{type Stop, UnionStation}
@@ -28,6 +28,10 @@ pub fn update(model: Model, message: Message) -> #(Model, Effect(Message)) {
     UserChangedFrom(from) -> handle_user_changed_from(model, from)
     UserChangedTo(to) -> handle_user_changed_to(model, to)
     UserClickedCopy(id, text) -> handle_user_clicked_copy(model, id, text)
+    UserClickedDate -> #(
+      Model(..model, date_is_open: !model.date_is_open),
+      effect.none(),
+    )
     UserPressedFetch -> #(model, fetch_timetable())
     ServerReturnedTimetable(timetable) -> #(
       Model(..model, timetable: Some(timetable)),

@@ -12,6 +12,7 @@ pub type Model {
     to_stop: Option(stops.Stop),
     to_stop_options: Option(List(stops.Stop)),
     copied_elem_ids: List(String),
+    date_is_open: Bool,
     error: Option(String),
   )
 }
@@ -23,6 +24,7 @@ pub fn empty_state() {
     to_stop: Some(UnionStation),
     to_stop_options: stops.get_sister_stops(WestHarbour),
     copied_elem_ids: [],
+    date_is_open: False,
     error: option.Some("empty"),
   )
 }
@@ -34,6 +36,7 @@ pub fn model_to_json(model: Model) -> json.Json {
     to_stop:,
     to_stop_options:,
     copied_elem_ids:,
+    date_is_open:,
     error:,
   ) = model
   json.object([
@@ -48,6 +51,7 @@ pub fn model_to_json(model: Model) -> json.Json {
       json.nullable(to_stop_options, of: json.array(_, of: stops.to_json)),
     ),
     #("copied_elem_ids", json.array(copied_elem_ids, json.string)),
+    #("date_is_open", json.bool(date_is_open)),
     #("error", case error {
       option.None -> json.null()
       option.Some(value) -> json.string(value)
@@ -70,6 +74,7 @@ pub fn model_decoder() -> decode.Decoder(Model) {
     "copied_elem_ids",
     decode.list(decode.string),
   )
+  use date_is_open <- decode.field("date_is_open", decode.bool)
   use error <- decode.field("error", decode.optional(decode.string))
   decode.success(Model(
     timetable:,
@@ -77,6 +82,7 @@ pub fn model_decoder() -> decode.Decoder(Model) {
     to_stop:,
     to_stop_options:,
     copied_elem_ids:,
+    date_is_open:,
     error:,
   ))
 }

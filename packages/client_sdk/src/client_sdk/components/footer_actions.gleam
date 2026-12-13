@@ -3,13 +3,23 @@ import gleam/uri
 import lustre/attribute
 import lustre/element.{type Element}
 import lustre/element/html
+import lustre/event
 
-import client_sdk/messages.{type Message}
+import client_sdk/messages.{type Message, UserClickedDate}
 import client_sdk/model.{type Model}
 import go_api/stops
 
 pub fn footer_actions(model: Model) -> Element(Message) {
   use from, to <- with_trip_detail(model)
+  let date_bg = case model.date_is_open {
+    True -> "bg-green-600"
+    False -> "bg-gray-600"
+  }
+  let date_action = case model.date_is_open {
+    True -> "Hide"
+    False -> "Show"
+  }
+
   html.div(
     [
       attribute.class(
@@ -25,12 +35,31 @@ pub fn footer_actions(model: Model) -> Element(Message) {
             attribute.class(
               "block pb-2 pt-3 px-3 text-green-100 text-base sm:text-lg font-medium rounded-full bg-green-600",
             ),
+            attribute.title("Swap the From and To stops"),
           ],
           [
             html.span([attribute.class("hidden sm:inline-block sm:pr-0.5")], [
               html.text("🔄"),
             ]),
             html.text(" Other Way "),
+          ],
+        ),
+      ]),
+      html.div([], [
+        html.button(
+          [
+            attribute.class(
+              "pb-2 pt-3 px-3 text-green-100 text-base sm:text-lg font-medium cursor-pointer rounded-full "
+              <> date_bg,
+            ),
+            event.on_click(UserClickedDate),
+            attribute.title(date_action <> " the Date selector"),
+          ],
+          [
+            html.span([attribute.class("hidden sm:inline-block sm:pr-0.5")], [
+              html.text("📅"),
+            ]),
+            html.text(" Date "),
           ],
         ),
       ]),

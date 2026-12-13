@@ -17,4 +17,5 @@ pub type Message {
   UserChangedFrom(String)
   UserChangedTo(String)
   UserClickedCopy(id: String, text: String)
+  UserClickedDate
 }
