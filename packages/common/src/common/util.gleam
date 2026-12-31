@@ -90,13 +90,17 @@ pub fn rand_id(n: Int) -> String {
   let rand_char = fn() {
     string.slice(from: alphabet, at_index: int.random(max_index), length: 1)
   }
-  rand_id_inner(n, "", rand_char)
+  build_string(upto: n, str: "", with: rand_char)
 }
 
-fn rand_id_inner(n: Int, id: String, rand_char: fn() -> String) -> String {
+fn build_string(
+  upto n: Int,
+  str str: String,
+  with func: fn() -> String,
+) -> String {
   case n {
-    0 -> id
-    _ -> rand_id_inner(n - 1, id <> rand_char(), rand_char)
+    0 -> str
+    _ -> build_string(n - 1, str <> func(), func)
   }
 }
 
@@ -198,23 +202,54 @@ pub fn day_to_str(day: calendar.DayOfWeek, short short: Bool) -> String {
 }
 
 pub fn month_to_str(month: calendar.Month, short short: Bool) -> String {
-  let str = case month {
-    calendar.January -> "January"
-    calendar.February -> "February"
-    calendar.March -> "March"
-    calendar.April -> "April "
-    calendar.May -> "May"
-    calendar.June -> "June"
-    calendar.July -> "July"
-    calendar.August -> "August"
-    calendar.September -> "September"
-    calendar.October -> "October"
-    calendar.November -> "November"
-    calendar.December -> "December"
-  }
+  let str = calendar.month_to_string(month)
   case short {
     True -> string.slice(str, at_index: 0, length: 3)
     False -> str
+  }
+}
+
+fn increment(n: Int) -> Int {
+  n + 1
+}
+
+fn wrap_month(n: Int) -> Int {
+  let next = n % 12
+  case next {
+    0 -> 12
+    _ -> next
+  }
+}
+
+pub fn last_day_of_month(month: calendar.Month, year: Int) -> Int {
+  let local_offset = calendar.local_offset()
+  let assert Ok(next_month) =
+    month
+    |> calendar.month_to_int
+    |> increment
+    |> wrap_month
+    |> calendar.month_from_int
+  let start_of_next_month =
+    timestamp.from_calendar(
+      date: calendar.Date(year, next_month, 1),
+      time: calendar.TimeOfDay(12, 0, 0, 0),
+      offset: local_offset,
+    )
+  let end_of_prev_month =
+    timestamp.subtract(start_of_next_month, duration.hours(24))
+  let #(last_date, _) = timestamp.to_calendar(end_of_prev_month, local_offset)
+  last_date.day
+}
+
+/// Returns a list of Ints from `start` up to and including `end`
+pub fn range(start: Int, end: Int) -> List(Int) {
+  range_inner([], start, end)
+}
+
+fn range_inner(acc: List(Int), start: Int, end: Int) -> List(Int) {
+  case end >= start {
+    True -> range_inner([end, ..acc], start, end - 1)
+    False -> acc
   }
 }
 

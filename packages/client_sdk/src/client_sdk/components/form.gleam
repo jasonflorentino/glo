@@ -94,7 +94,7 @@ fn date_picker(model: Model) -> Element(Message) {
       [attribute.class("flex flex-col lg:flex-row gap-2 w-full items-center")],
       [
         html.div([attribute.class("flex gap-2 w-full")], [
-          // Month, Day, Year selections
+          // TODO: Month, Day, Year selections
           element.none(),
         ]),
         html.div([attribute.class("w-full lg:w-1/2")], [
