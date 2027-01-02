@@ -11,11 +11,11 @@ import go_api/stops
 
 pub fn footer_actions(model: Model) -> Element(Message) {
   use from, to <- with_trip_detail(model)
-  let date_bg = case model.date_is_open {
+  let date_bg = case model.datepicker_is_open {
     True -> "bg-green-600"
     False -> "bg-gray-600"
   }
-  let date_action = case model.date_is_open {
+  let date_action = case model.datepicker_is_open {
     True -> "Hide"
     False -> "Show"
   }

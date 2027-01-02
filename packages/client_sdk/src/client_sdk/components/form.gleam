@@ -82,7 +82,7 @@ fn visible_if(cond: Bool, cb: fn() -> Element(Message)) -> Element(Message) {
 }
 
 fn date_picker(model: Model) -> Element(Message) {
-  use <- visible_if(model.date_is_open)
+  use <- visible_if(model.datepicker_is_open)
   html.div([attribute.class("flex items-center w-full")], [
     html.label(
       [

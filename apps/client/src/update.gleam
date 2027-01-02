@@ -29,7 +29,7 @@ pub fn update(model: Model, message: Message) -> #(Model, Effect(Message)) {
     UserChangedTo(to) -> handle_user_changed_to(model, to)
     UserClickedCopy(id, text) -> handle_user_clicked_copy(model, id, text)
     UserClickedDate -> #(
-      Model(..model, date_is_open: !model.date_is_open),
+      Model(..model, datepicker_is_open: !model.datepicker_is_open),
       effect.none(),
     )
     UserPressedFetch -> #(model, fetch_timetable())
