@@ -18,6 +18,10 @@ pub fn decode_optional_null(
   decode.optional_field(field, None, decode.optional(field_decoder), next)
 }
 
+pub fn today_rfc3339() -> String {
+  timestamp.system_time() |> timestamp.to_rfc3339(calendar.local_offset())
+}
+
 /// The timestamps from GO transit's API aren't valid RFC3339 strings.
 /// They're missing the offset.
 /// Assume ET since GO trains only operate there.
