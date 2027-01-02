@@ -7,7 +7,7 @@ import gleam/time/timestamp
 
 import common/util
 
-pub opaque type State {
+pub type State {
   State(
     days: List(DatePartOption),
     months: List(DatePartOption),

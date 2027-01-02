@@ -81,6 +81,9 @@ fn visible_if(cond: Bool, cb: fn() -> Element(Message)) -> Element(Message) {
   }
 }
 
+const date_picker_select_class =
+  "p-3 block h-12 md:h-14 rounded text-lg font-medium md:text-2xl w-full text-green-200 border border-stone-600 bg-stone-950 focus:outline-none focus:ring-2 focus:ring-green-500"
+
 fn date_picker(model: Model) -> Element(Message) {
   use <- visible_if(model.datepicker_is_open)
   html.div([attribute.class("flex items-center w-full")], [
@@ -94,8 +97,45 @@ fn date_picker(model: Model) -> Element(Message) {
       [attribute.class("flex flex-col lg:flex-row gap-2 w-full items-center")],
       [
         html.div([attribute.class("flex gap-2 w-full")], [
-          // TODO: Month, Day, Year selections
-          element.none(),
+          html.select(
+            [
+              attribute.name("month"),
+              attribute.class(date_picker_select_class),
+            ],
+            model.datepicker_state.months
+              |> list.map(fn(m) {
+                html.option(
+                  [attribute.value(m.val), attribute.selected(m.is_selected)],
+                  m.name,
+                )
+              }),
+          ),
+          html.select(
+            [
+              attribute.name("day"),
+              attribute.class(date_picker_select_class),
+            ],
+            model.datepicker_state.days
+              |> list.map(fn(d) {
+                html.option(
+                  [attribute.value(d.val), attribute.selected(d.is_selected)],
+                  d.name <> " " <> d.metadata,
+                )
+              }),
+          ),
+          html.select(
+            [
+              attribute.name("year"),
+              attribute.class(date_picker_select_class),
+            ],
+            model.datepicker_state.years
+              |> list.map(fn(y) {
+                html.option(
+                  [attribute.value(y.val), attribute.selected(y.is_selected)],
+                  y.name,
+                )
+              }),
+          ),
         ]),
         html.div([attribute.class("w-full lg:w-1/2")], [
           html.button(
