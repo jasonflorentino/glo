@@ -14,6 +14,9 @@ pub type Message {
   RuntimeError(String)
   ServerReturnedTimetable(timetable.Timetable)
   UserPressedFetch
+  UserChangedDateDay(String)
+  UserChangedDateMonth(String)
+  UserChangedDateYear(String)
   UserChangedFrom(String)
   UserChangedTo(String)
   UserClickedCopy(id: String, text: String)

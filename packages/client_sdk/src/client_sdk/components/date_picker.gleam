@@ -7,6 +7,12 @@ import gleam/time/timestamp
 
 import common/util
 
+pub type Part {
+  Day
+  Month
+  Year
+}
+
 pub type State {
   State(
     days: List(DatePartOption),

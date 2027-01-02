@@ -1,3 +1,5 @@
+import client_sdk/components/date_picker
+import common/util
 import gleam/javascript/promise
 import gleam/list
 import gleam/option.{type Option, None, Some}
@@ -10,8 +12,9 @@ import rsvp
 
 import client_sdk/messages.{
   type Message, ComputerUpdatedFrom, CopyFeedbackWindowEnded,
-  FetchTimetableError, RuntimeError, ServerReturnedTimetable, UserChangedFrom,
-  UserChangedTo, UserClickedCopy, UserClickedDate, UserPressedFetch,
+  FetchTimetableError, RuntimeError, ServerReturnedTimetable, UserChangedDateDay,
+  UserChangedDateMonth, UserChangedDateYear, UserChangedFrom, UserChangedTo,
+  UserClickedCopy, UserClickedDate, UserPressedFetch,
 }
 import client_sdk/model.{type Model, Model}
 import go_api/stops.{type Stop, UnionStation}
@@ -25,6 +28,10 @@ pub fn update(model: Model, message: Message) -> #(Model, Effect(Message)) {
       effect.none(),
     )
     CopyFeedbackWindowEnded(id) -> handle_copy_feedback_window_ended(model, id)
+    UserChangedDateDay(val) -> handle_datepicker_change(date_picker.Day, val)
+    UserChangedDateMonth(val) ->
+      handle_datepicker_change(date_picker.Month, val)
+    UserChangedDateYear(val) -> handle_datepicker_change(date_picker.Year, val)
     UserChangedFrom(from) -> handle_user_changed_from(model, from)
     UserChangedTo(to) -> handle_user_changed_to(model, to)
     UserClickedCopy(id, text) -> handle_user_clicked_copy(model, id, text)
@@ -50,6 +57,15 @@ type UpdateHandler =
 
 type UpdateHandler1(a) =
   fn(a) -> #(Model, Effect(Message))
+
+fn handle_datepicker_change(
+  part: date_picker.Part,
+  val: String,
+) -> #(Model, Effect(Message)) {
+  todo
+  // I think we need to more conveniently track the currently selected date so that
+  // we can easily construct the next selected date from the previous one.
+}
 
 fn handle_copy_feedback_window_ended(
   model: Model,

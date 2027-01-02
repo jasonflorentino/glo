@@ -5,7 +5,10 @@ import lustre/element.{type Element}
 import lustre/element/html
 import lustre/event
 
-import client_sdk/messages.{type Message, UserChangedFrom, UserChangedTo}
+import client_sdk/messages.{
+  type Message, UserChangedDateDay, UserChangedDateMonth, UserChangedDateYear,
+  UserChangedFrom, UserChangedTo,
+}
 import client_sdk/model.{type Model}
 import go_api/stops.{type Stop}
 
@@ -101,6 +104,7 @@ fn date_picker(model: Model) -> Element(Message) {
             [
               attribute.name("month"),
               attribute.class(date_picker_select_class),
+              event.on_change(UserChangedDateMonth),
             ],
             model.datepicker_state.months
               |> list.map(fn(m) {
@@ -114,6 +118,7 @@ fn date_picker(model: Model) -> Element(Message) {
             [
               attribute.name("day"),
               attribute.class(date_picker_select_class),
+              event.on_change(UserChangedDateDay),
             ],
             model.datepicker_state.days
               |> list.map(fn(d) {
@@ -127,6 +132,7 @@ fn date_picker(model: Model) -> Element(Message) {
             [
               attribute.name("year"),
               attribute.class(date_picker_select_class),
+              event.on_change(UserChangedDateYear),
             ],
             model.datepicker_state.years
               |> list.map(fn(y) {
